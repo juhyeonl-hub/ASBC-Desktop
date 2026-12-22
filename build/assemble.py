@@ -81,6 +81,8 @@ def safe_input(root: Path, name: str) -> Path:
 
 
 def verify_tree(root: Path, expected: dict) -> None:
+    # Windows can present a short TEMP alias while child paths resolve to long names.
+    root = root.resolve(strict=True)
     actual = {f.relative_to(root).as_posix() for f in root.rglob("*") if f.is_file()}
     require(actual == set(expected), "File set differs from approved inventory")
     for name, reference in expected.items():

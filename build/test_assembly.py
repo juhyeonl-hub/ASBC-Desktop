@@ -43,6 +43,11 @@ class Assembly(unittest.TestCase):
         for path in self.data["sources"] | self.data["dependencies"]:
             self.assertEqual((first / path).read_bytes(), (self.out / path).read_bytes())
 
+    def test_equivalent_root_spelling(self):
+        self.build()
+        alias = self.out / "ui" / ".."
+        builder.verify_tree(alias, self.data["sources"] | self.data["dependencies"])
+
     def test_no_overwrite(self):
         self.out.mkdir()
         with self.assertRaises(builder.InvalidInput):
