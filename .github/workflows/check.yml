@@ -1,0 +1,30 @@
+name: Build and verify tools
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.14"
+      - name: Validate the published files and rebuild the tooling archive twice
+        run: python -I -B build/check_public.py "${{ runner.temp }}/asbc-build-check"
+      - name: Exercise offline assembly and rejection cases
+        run: python -I -B build/test_assembly.py
